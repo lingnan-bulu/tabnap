@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "TabNap 标签页休眠控制",
+  "version": "1.0.0",
+  "description": "手动休眠/唤醒单个标签页以降低内存占用，休眠前记录滚动位置与表单草稿，唤醒后尽量恢复。全程本地运行，不上传任何数据。",
+  "permissions": [
+    "tabs",
+    "storage",
+    "scripting",
+    "alarms"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "TabNap"
+  },
+  "options_page": "options.html"
+}

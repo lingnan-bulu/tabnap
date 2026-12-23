@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>TabNap 设置</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <main>
+    <h1>TabNap 设置</h1>
+
+    <section>
+      <h2>域名白名单</h2>
+      <p class="desc">
+        每行一个域名（如 <code>github.com</code>，含其子域名）。白名单内的标签页在
+        「休眠全部」时一律跳过；单个标签页仍可通过 popup 开关手动休眠。
+      </p>
+      <textarea id="whitelist" rows="10" spellcheck="false"
+        placeholder="github.com&#10;mail.google.com"></textarea>
+      <div class="actions">
+        <button id="save">保存</button>
+        <span id="status" class="status"></span>
+      </div>
+    </section>
+
+    <section>
+      <h2>说明</h2>
+      <ul class="notes">
+        <li>休眠使用 Chrome 原生 <code>chrome.tabs.discard</code>，唤醒即重新加载页面。</li>
+        <li>快照（滚动位置、表单草稿、视频进度）只保存在本机 <code>chrome.storage.session</code>，
+          关闭浏览器后自动清除，不会上传任何数据。</li>
+        <li>Chrome 未提供 per-tab 内存测量 API，故本扩展不展示"节省了多少 MB"这类数字。</li>
+        <li>SPA / 动态渲染页面可能无法完全恢复状态，属于浏览器扩展能力边界。</li>
+      </ul>
+    </section>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>
