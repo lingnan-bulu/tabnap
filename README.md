@@ -49,12 +49,25 @@
 ```
 tabnap/
 ├── manifest.json    # MV3 清单，权限最小化
+├── _locales/
+│   ├── zh_CN/       # 中文文案（Chrome 界面语言为中文时自动启用）
+│   └── en/          # 英文文案（default_locale，其余语言兜底）
 ├── background.js    # service worker：tab 状态管理、discard 调度、快照存取、恢复触发
 ├── popup.html/css/js# 标签页列表 + 单个开关 + 休眠/唤醒全部
 ├── content.js       # 按需注入：状态采集与恢复（不在 manifest 中全局声明）
 ├── options.html/css/js # 域名白名单配置
 └── README.md
 ```
+
+## 界面语言（中/英）
+
+语言由 **Chrome 浏览器设置自动决定**，扩展内无需切换开关：
+
+- 机制：标准 `chrome.i18n`——manifest 声明 `default_locale: "en"`，文案放 `_locales/<语言>/messages.json`。
+- Chrome 界面语言（`chrome://settings/language` 第一项）为中文 → 自动使用 `zh_CN`；其他任何语言 → 回退英文。
+- 覆盖范围：popup、options 页、休眠禁用原因提示、扩展名称与商店描述。`chrome.i18n.getMessage` 在 service worker、popup、options 三处均可调用，动态文案（如"正在播放音频，不可休眠"）同样本地化。
+- 改语言后需重新打开 popup 生效；HTML 中的 `__MSG_xxx__` 由 Chrome 在页面加载时自动替换。
+- 新增语言：复制 `_locales/en` 目录改语言码（如 `ja`），并在 `chrome.i18n.acceptLanguages` 匹配范围内即可，无需改代码。
 
 ## 实现机制速览
 
