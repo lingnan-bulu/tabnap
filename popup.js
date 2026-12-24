@@ -1,9 +1,11 @@
 /**
  * popup：当前窗口标签页列表 + 单个休眠/唤醒开关 + 批量操作。
  * 所有状态都向 background 查询（SW 无常驻内存），popup 打开即刷新一次。
+ * 文案统一走 chrome.i18n.getMessage，语言跟随 Chrome 浏览器设置。
  */
 'use strict';
 
+const msg = chrome.i18n.getMessage;
 const listEl = document.getElementById('tabList');
 const sleepAllBtn = document.getElementById('sleepAll');
 const wakeAllBtn = document.getElementById('wakeAll');
@@ -27,7 +29,7 @@ function render(tabs) {
   if (!tabs.length) {
     const li = document.createElement('li');
     li.className = 'empty';
-    li.textContent = '当前窗口没有标签页';
+    li.textContent = msg('emptyTabs');
     listEl.appendChild(li);
     return;
   }
@@ -64,11 +66,11 @@ function buildRow(t) {
 
   const badges = document.createElement('div');
   badges.className = 'badges';
-  if (t.discarded) badges.appendChild(badge('已休眠'));
-  if (t.audible) badges.appendChild(badge('播放中'));
-  if (t.pinned) badges.appendChild(badge('已固定'));
-  if (t.active) badges.appendChild(badge('活跃'));
-  if (t.whitelisted) badges.appendChild(badge('白名单', 'whitelist'));
+  if (t.discarded) badges.appendChild(badge(msg('badgeSleeping')));
+  if (t.audible) badges.appendChild(badge(msg('badgeAudio')));
+  if (t.pinned) badges.appendChild(badge(msg('badgePinned')));
+  if (t.active) badges.appendChild(badge(msg('badgeActive')));
+  if (t.whitelisted) badges.appendChild(badge(msg('badgeWhitelist'), 'whitelist'));
 
   // 开关：checked = 已休眠（唤醒方向）
   const label = document.createElement('label');
@@ -78,7 +80,7 @@ function buildRow(t) {
   input.checked = t.discarded;
   // 已休眠的 tab 允许唤醒（不受 canToggle 限制）；未休眠的按禁用规则置灰
   input.disabled = !t.discarded && !t.canToggle;
-  input.title = t.discarded ? '点击唤醒并重新加载' : (t.reason || '休眠此标签页');
+  input.title = t.discarded ? msg('tipWakeTab') : (t.reason || msg('tipSleepTab'));
   input.addEventListener('change', async () => {
     input.disabled = true;
     if (input.checked) await send({ type: 'popup-sleep-tab', tabId: t.id });

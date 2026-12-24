@@ -1,29 +1,30 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html>
 <head>
   <meta charset="UTF-8" />
-  <title>TabNap</title>
+  <!-- __MSG_xxx__ 由 Chrome 按浏览器语言自动替换为 _locales 中对应文案 -->
+  <title>__MSG_popupTitle__</title>
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
   <header>
-    <h1>TabNap 标签页休眠</h1>
+    <h1>__MSG_popupTitle__</h1>
     <div class="batch">
-      <button id="sleepAll" title="休眠当前窗口中所有符合条件的标签页">休眠全部</button>
+      <button id="sleepAll" title="__MSG_btnSleepAllTip__">__MSG_btnSleepAll__</button>
       <select id="wakeScope">
-        <option value="current">当前窗口</option>
-        <option value="all">所有窗口</option>
+        <option value="current">__MSG_scopeCurrent__</option>
+        <option value="all">__MSG_scopeAll__</option>
       </select>
-      <button id="wakeAll" title="唤醒已休眠的标签页">唤醒全部</button>
-      <a id="optionsLink" href="options.html" target="_blank">设置</a>
+      <button id="wakeAll" title="__MSG_btnWakeAllTip__">__MSG_btnWakeAll__</button>
+      <a id="optionsLink" href="options.html" target="_blank">__MSG_linkOptions__</a>
     </div>
   </header>
 
-  <ul id="tabList" aria-label="标签页列表"></ul>
+  <ul id="tabList" aria-label="TabNap"></ul>
 
   <footer>
-    <p class="hint">开关：灰色=正常使用中，蓝色=已休眠。活跃 / 播放音频 / 固定的标签页不可休眠（置灰并标注原因）。</p>
-    <p class="hint">SPA / 动态渲染页面可能无法完全恢复滚动位置与表单草稿；所有数据仅保存在本机浏览器会话内，关闭浏览器即清除。</p>
+    <p class="hint">__MSG_hintStatus__</p>
+    <p class="hint">__MSG_hintSpa__</p>
   </footer>
 
   <script src="popup.js"></script>

@@ -68,16 +68,28 @@ function isWhitelisted(url, list) {
   }
 }
 
-/** 判断 tab 是否允许休眠，返回禁止原因（null 表示允许） */
+/** 判断 tab 是否允许休眠，返回禁止原因（null 表示允许）。文案经 chrome.i18n 本地化，自动跟随浏览器语言 */
 function sleepBlockReason(tab, whitelist) {
-  if (tab.active) return '当前活跃标签页不可休眠';
-  if (tab.audible) return '正在播放音频，不可休眠';
-  if (tab.pinned) return '固定标签页不可休眠';
-  if (tab.discarded) return '已经处于休眠状态';
+  if (tab.active) return chrome.i18n.getMessage('reasonActive');
+  if (tab.audible) return chrome.i18n.getMessage('reasonAudible');
+  if (tab.pinned) return chrome.i18n.getMessage('reasonPinned');
+  if (tab.discarded) return chrome.i18n.getMessage('reasonDiscarded');
   if (!tab.url || tab.url.startsWith('about:') || tab.url.startsWith('chrome://')) {
-    return '浏览器内部页面不支持';
+    return chrome.i18n.getMessage('reasonInternal');
   }
-  if (isWhitelisted(tab.url, whitelist)) return '白名单域名（仍可在 popup 中手动休眠）';
+  if (isWhitelisted(tab.url, whitelist)) return chrome.i18n.getMessage('reasonWhitelist');
+  return null;
+}
+
+/** 单 tab 手动开关是否可用（白名单不限制手动操作），返回禁用原因或 null */
+function manualSleepBlock(tab) {
+  if (tab.active) return chrome.i18n.getMessage('reasonActive');
+  if (tab.audible) return chrome.i18n.getMessage('reasonAudible');
+  if (tab.pinned) return chrome.i18n.getMessage('reasonPinned');
+  if (tab.discarded) return null; // 已休眠：允许唤醒
+  if (!tab.url || tab.url.startsWith('about:') || tab.url.startsWith('chrome://')) {
+    return chrome.i18n.getMessage('reasonInternal');
+  }
   return null;
 }
 
@@ -287,19 +299,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         const tabs = await chrome.tabs.query({ windowId });
         return {
           tabs: tabs.map((t) => {
-            const reason = sleepBlockReason(t, whitelist);
             // 白名单只限制"自动/批量"休眠，手动开关仍可用
-            const manualBlock =
-              t.active ? '当前活跃标签页不可休眠'
-              : t.audible ? '正在播放音频，不可休眠'
-              : t.pinned ? '固定标签页不可休眠'
-              : t.discarded ? null
-              : (!t.url || t.url.startsWith('about:') || t.url.startsWith('chrome://'))
-                ? '浏览器内部页面不支持'
-                : null;
+            const manualBlock = manualSleepBlock(t);
             return {
               id: t.id,
-              title: t.title || '(无标题)',
+              title: t.title || chrome.i18n.getMessage('tabNoTitle'),
               url: t.url || '',
               favIconUrl: t.favIconUrl || null,
               active: !!t.active,
@@ -309,7 +313,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
               whitelisted: isWhitelisted(t.url, whitelist),
               canToggle: manualBlock === null,
               reason: manualBlock,
-              batchBlockedReason: reason,
+              batchBlockedReason: sleepBlockReason(t, whitelist),
             };
           }),
         };
